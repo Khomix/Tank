@@ -1,0 +1,24 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Ll]ogs/
+[Oo]bj/
+[Uu]serSettings/
+
+# Generated IDE / build files
+*.csproj
+*.sln
+*.user
+*.pidb
+.vs/
+.idea/
+[Bb]uild/
+[Bb]uilds/
+[Bb]uildSettings/
+[Dd]ebug/
+[Rr]elease/
+[Dd]erivedDataCache/
+
+# OS files
+.DS_Store
+Thumbs.db
