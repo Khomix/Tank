@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Instant third-person camera driven entirely by CameraConfig.
 /// Does nothing in Edit mode, so the camera can be freely positioned in the Scene view.
+/// Detects live changes to the config during Play mode.
 /// </summary>
 public class TankFollowCamera : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class TankFollowCamera : MonoBehaviour
     private float orbitYaw;
     private float orbitPitch;
     private float distance;
+    private Vector3 lastOffset;
 
     public Transform Target
     {
@@ -28,6 +30,7 @@ public class TankFollowCamera : MonoBehaviour
 
     private void Awake()
     {
+        lastOffset = config != null ? config.offset : Vector3.zero;
         ResetOrbit();
     }
 
@@ -35,6 +38,16 @@ public class TankFollowCamera : MonoBehaviour
     {
         // Never override the camera outside Play mode or without a config
         if (!Application.isPlaying || config == null || target == null) return;
+
+        // Live-sync when offset is edited at runtime
+        if (config.offset != lastOffset)
+        {
+            lastOffset = config.offset;
+            ResetOrbit();
+        }
+
+        distance = Mathf.Clamp(distance, config.minDistance, config.maxDistance);
+        orbitPitch = Mathf.Clamp(orbitPitch, config.minPitch, config.maxPitch);
 
         HandleInput();
 

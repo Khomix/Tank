@@ -68,4 +68,5 @@ public class TankShooter : MonoBehaviour
 
     public bool IsReloading => reloadTimer > 0f;
     public int ShotsLeftInBurst => shotsLeftInBurst;
+    public TankConfig CombatConfig => config;
 }

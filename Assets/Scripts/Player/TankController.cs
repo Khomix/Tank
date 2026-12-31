@@ -112,4 +112,6 @@ public class TankController : MonoBehaviour
     }
 
     public bool IsGrounded => isGrounded;
+    public TankMovementConfig MovementConfig => movementConfig;
+    public TankAimConfig AimConfig => aimConfig;
 }
