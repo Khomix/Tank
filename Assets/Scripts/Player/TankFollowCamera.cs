@@ -2,16 +2,15 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Smooth chase camera for testing the tank.
-/// Left/mouse movement aims the turret; hold RMB to orbit, wheel to zoom, C to toggle follow-rotation.
+/// Instant third-person chase camera that rotates together with the tank.
+/// No smoothing or delay: position and rotation are applied directly every frame.
+/// RMB drag orbits, wheel zooms, C toggles rotation-follow.
 /// </summary>
 public class TankFollowCamera : MonoBehaviour
 {
     [SerializeField] private Transform target;
     [SerializeField] private Vector3 offset = new Vector3(0f, 8f, -12f);
     [SerializeField] private float lookHeight = 1f;
-    [SerializeField] private float positionSmoothTime = 0.25f;
-    [SerializeField] private float rotationSmoothSpeed = 6f;
     [SerializeField] private float orbitSensitivity = 0.25f;
     [SerializeField] private float zoomSensitivity = 1.5f;
     [SerializeField] private float minDistance = 5f;
@@ -19,8 +18,6 @@ public class TankFollowCamera : MonoBehaviour
     [SerializeField] private float minPitch = 8f;
     [SerializeField] private float maxPitch = 75f;
 
-    private Vector3 velocity;
-    private bool hasInitialRotation;
     private float orbitYaw;
     private float orbitPitch;
     private float distance;
@@ -51,22 +48,9 @@ public class TankFollowCamera : MonoBehaviour
         Quaternion baseRotation = followRotation ? target.rotation : Quaternion.identity;
         Quaternion orbitRotation = baseRotation * Quaternion.Euler(0f, orbitYaw, 0f);
         Vector3 direction = orbitRotation * (Quaternion.Euler(orbitPitch, 0f, 0f) * Vector3.back);
-        Vector3 desiredPosition = anchor + direction * distance;
 
-        transform.position = Vector3.SmoothDamp(
-            transform.position, desiredPosition, ref velocity, positionSmoothTime);
-
-        Quaternion desiredRotation = Quaternion.LookRotation(anchor - transform.position);
-        if (!hasInitialRotation)
-        {
-            transform.rotation = desiredRotation;
-            hasInitialRotation = true;
-        }
-        else
-        {
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation, desiredRotation, rotationSmoothSpeed * Time.deltaTime);
-        }
+        transform.position = anchor + direction * distance;
+        transform.rotation = Quaternion.LookRotation(anchor - transform.position);
     }
 
     private void HandleInput()

@@ -272,8 +272,6 @@ MonoBehaviour:
   target: {fileID: 1276369729}
   offset: {x: 0, y: 8, z: -12}
   lookHeight: 1
-  positionSmoothTime: 0.25
-  rotationSmoothSpeed: 6
   orbitSensitivity: 0.25
   zoomSensitivity: 1.5
   minDistance: 5
