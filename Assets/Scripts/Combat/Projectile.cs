@@ -30,7 +30,7 @@ public class Projectile : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        Target target = collision.gameObject.GetComponent<Target>();
+        DamageableTarget target = collision.gameObject.GetComponentInParent<DamageableTarget>();
         if (target != null)
             target.TakeDamage(damage);
 

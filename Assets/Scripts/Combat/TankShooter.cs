@@ -58,7 +58,7 @@ public class TankShooter : MonoBehaviour
         }
     }
 
-    private void Fire()
+    public void Fire()
     {
         GameObject shell = Instantiate(config.projectilePrefab, firePoint.position, firePoint.rotation);
         Projectile projectile = shell.GetComponent<Projectile>();
