@@ -2,33 +2,20 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Tank driving (WASD / arrows) and turret/barrel aiming (mouse or Q/E, R/F).
-/// Requires a Rigidbody on the root and a GroundCheck transform for ground detection.
+/// Drives the tank (WASD / arrows) and aims the turret/barrel (mouse or Q/E, R/F).
+/// All numeric parameters come from TankMovementConfig and TankAimConfig.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class TankController : MonoBehaviour
 {
+    [Header("Configs")]
+    [SerializeField] private TankMovementConfig movementConfig;
+    [SerializeField] private TankAimConfig aimConfig;
+
     [Header("References")]
     [SerializeField] private Transform turretPivot;
     [SerializeField] private Transform barrelPivot;
     [SerializeField] private Transform groundCheck;
-
-    [Header("Driving")]
-    [SerializeField] private float moveSpeed = 7f;
-    [SerializeField] private float reverseSpeed = 4f;
-    [SerializeField] private float turnSpeed = 110f;
-    [SerializeField] private float acceleration = 12f;
-
-    [Header("Aiming")]
-    [SerializeField] private float turretSpeed = 90f;
-    [SerializeField] private float barrelSpeed = 45f;
-    [SerializeField] private float mouseSensitivity = 0.35f;
-    [SerializeField] private float minPitch = -10f;
-    [SerializeField] private float maxPitch = 25f;
-
-    [Header("Ground check")]
-    [SerializeField] private LayerMask groundMask = ~0;
-    [SerializeField] private float groundCheckDistance = 0.35f;
 
     private Rigidbody rb;
     private float currentSpeed;
@@ -48,6 +35,8 @@ public class TankController : MonoBehaviour
 
     private void Update()
     {
+        if (aimConfig == null) return;
+
         float yawDegrees = 0f;
         float pitchDegrees = 0f;
 
@@ -56,8 +45,8 @@ public class TankController : MonoBehaviour
         {
             float yawKeys = (keyboard.eKey.isPressed ? 1f : 0f) - (keyboard.qKey.isPressed ? 1f : 0f);
             float pitchKeys = (keyboard.rKey.isPressed ? 1f : 0f) - (keyboard.fKey.isPressed ? 1f : 0f);
-            yawDegrees += yawKeys * turretSpeed * Time.deltaTime;
-            pitchDegrees += pitchKeys * barrelSpeed * Time.deltaTime;
+            yawDegrees += yawKeys * aimConfig.turretSpeed * Time.deltaTime;
+            pitchDegrees += pitchKeys * aimConfig.barrelSpeed * Time.deltaTime;
         }
 
         // Right mouse button is reserved for orbiting the follow camera
@@ -65,8 +54,8 @@ public class TankController : MonoBehaviour
         if (mouse != null && !mouse.rightButton.isPressed)
         {
             Vector2 delta = mouse.delta.ReadValue();
-            yawDegrees += delta.x * mouseSensitivity;
-            pitchDegrees += delta.y * mouseSensitivity;
+            yawDegrees += delta.x * aimConfig.mouseSensitivity;
+            pitchDegrees += delta.y * aimConfig.mouseSensitivity;
         }
 
         RotateTurret(yawDegrees, pitchDegrees);
@@ -74,6 +63,8 @@ public class TankController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (movementConfig == null) return;
+
         float throttle = 0f;
         float steer = 0f;
 
@@ -87,19 +78,23 @@ public class TankController : MonoBehaviour
         }
 
         isGrounded = groundCheck != null &&
-                     Physics.Raycast(groundCheck.position, Vector3.down, groundCheckDistance, groundMask);
+                     Physics.Raycast(groundCheck.position, Vector3.down,
+                         movementConfig.groundCheckDistance, movementConfig.groundMask);
 
-        float targetSpeed = throttle >= 0f ? moveSpeed * throttle : reverseSpeed * throttle;
+        float targetSpeed = throttle >= 0f
+            ? movementConfig.moveSpeed * throttle
+            : movementConfig.reverseSpeed * throttle;
         if (!isGrounded) targetSpeed = 0f;
 
-        currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.fixedDeltaTime);
+        currentSpeed = Mathf.MoveTowards(
+            currentSpeed, targetSpeed, movementConfig.acceleration * Time.fixedDeltaTime);
 
         Vector3 horizontalVelocity = transform.forward * currentSpeed;
         rb.linearVelocity = new Vector3(horizontalVelocity.x, rb.linearVelocity.y, horizontalVelocity.z);
 
         if (!Mathf.Approximately(steer, 0f))
         {
-            Quaternion turn = Quaternion.Euler(0f, steer * turnSpeed * Time.fixedDeltaTime, 0f);
+            Quaternion turn = Quaternion.Euler(0f, steer * movementConfig.turnSpeed * Time.fixedDeltaTime, 0f);
             rb.MoveRotation(rb.rotation * turn);
         }
     }
@@ -111,7 +106,7 @@ public class TankController : MonoBehaviour
 
         if (barrelPivot != null && !Mathf.Approximately(pitchDegrees, 0f))
         {
-            barrelPitch = Mathf.Clamp(barrelPitch + pitchDegrees, minPitch, maxPitch);
+            barrelPitch = Mathf.Clamp(barrelPitch + pitchDegrees, aimConfig.minPitch, aimConfig.maxPitch);
             barrelPivot.localRotation = Quaternion.Euler(-barrelPitch, 0f, 0f);
         }
     }

@@ -2378,6 +2378,7 @@ GameObject:
   - component: {fileID: 2386164597383093217}
   - component: {fileID: 37771554515483875}
   - component: {fileID: 5405593626412905607}
+  - component: {fileID: 7799868483855311153}
   m_Layer: 0
   m_Name: PlayerTank
   m_TagString: Untagged
@@ -2448,22 +2449,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2552392d2cff04b3b8e98eeb0d12b43f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TankController
+  movementConfig: {fileID: 11400000, guid: 0dede731704a14d8394021431fed9966, type: 2}
+  aimConfig: {fileID: 11400000, guid: cc11d5b8bc9554b1b880dbdf754d2049, type: 2}
   turretPivot: {fileID: 828640866448225370}
   barrelPivot: {fileID: 3161495773519363853}
   groundCheck: {fileID: 6431880715941418539}
-  moveSpeed: 7
-  reverseSpeed: 4
-  turnSpeed: 110
-  acceleration: 12
-  turretSpeed: 90
-  barrelSpeed: 45
-  mouseSensitivity: 0.35
-  minPitch: -10
-  maxPitch: 25
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  groundCheckDistance: 0.35
+--- !u!114 &7799868483855311153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8896554313159873058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a045dcac4c504d29ac1861d2bd0a187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TankShooter
+  config: {fileID: 11400000, guid: 3a02ad070279c4d45b8bd19fe1dc48e2, type: 2}
+  firePoint: {fileID: 4752485403704219626}
 --- !u!1 &8926424958817761971
 GameObject:
   m_ObjectHideFlags: 0

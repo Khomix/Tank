@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 490750a36e19d473cba5619b0ddc5434, type: 3}
+  m_Name: PlayerTankConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TankConfig
+  projectilePrefab: {fileID: 4493224909505266316, guid: cf5a8d03edde847d3b70504acfc02e9a, type: 3}
+  projectileSpeed: 35
+  damage: 25
+  projectileLifetime: 3
+  burstSize: 5
+  fireRate: 5
+  reloadTime: 2.5
