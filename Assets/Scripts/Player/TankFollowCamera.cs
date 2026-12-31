@@ -2,26 +2,17 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Instant third-person chase camera that rotates together with the tank.
-/// No smoothing or delay: position and rotation are applied directly every frame.
-/// RMB drag orbits, wheel zooms, C toggles rotation-follow.
+/// Instant third-person camera driven entirely by CameraConfig.
+/// Does nothing in Edit mode, so the camera can be freely positioned in the Scene view.
 /// </summary>
 public class TankFollowCamera : MonoBehaviour
 {
+    [SerializeField] private CameraConfig config;
     [SerializeField] private Transform target;
-    [SerializeField] private Vector3 offset = new Vector3(0f, 8f, -12f);
-    [SerializeField] private float lookHeight = 1f;
-    [SerializeField] private float orbitSensitivity = 0.25f;
-    [SerializeField] private float zoomSensitivity = 1.5f;
-    [SerializeField] private float minDistance = 5f;
-    [SerializeField] private float maxDistance = 30f;
-    [SerializeField] private float minPitch = 8f;
-    [SerializeField] private float maxPitch = 75f;
 
     private float orbitYaw;
     private float orbitPitch;
     private float distance;
-    private bool followRotation = true;
 
     public Transform Target
     {
@@ -29,23 +20,26 @@ public class TankFollowCamera : MonoBehaviour
         set => target = value;
     }
 
+    public CameraConfig Config
+    {
+        get => config;
+        set => config = value;
+    }
+
     private void Awake()
     {
-        distance = Mathf.Clamp(offset.magnitude, minDistance, maxDistance);
-        Vector3 dir = offset.normalized;
-        orbitPitch = Mathf.Clamp(
-            Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg, minPitch, maxPitch);
-        orbitYaw = 0f;
+        ResetOrbit();
     }
 
     private void LateUpdate()
     {
-        if (target == null) return;
+        // Never override the camera outside Play mode or without a config
+        if (!Application.isPlaying || config == null || target == null) return;
 
         HandleInput();
 
-        Vector3 anchor = target.position + Vector3.up * lookHeight;
-        Quaternion baseRotation = followRotation ? target.rotation : Quaternion.identity;
+        Vector3 anchor = target.position + Vector3.up * config.lookHeight;
+        Quaternion baseRotation = config.followRotation ? target.rotation : Quaternion.identity;
         Quaternion orbitRotation = baseRotation * Quaternion.Euler(0f, orbitYaw, 0f);
         Vector3 direction = orbitRotation * (Quaternion.Euler(orbitPitch, 0f, 0f) * Vector3.back);
 
@@ -53,25 +47,39 @@ public class TankFollowCamera : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(anchor - transform.position);
     }
 
+    public void ResetOrbit()
+    {
+        if (config == null) return;
+        distance = Mathf.Clamp(config.offset.magnitude, config.minDistance, config.maxDistance);
+        Vector3 dir = config.offset.normalized;
+        orbitPitch = Mathf.Clamp(
+            Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg, config.minPitch, config.maxPitch);
+        orbitYaw = 0f;
+    }
+
     private void HandleInput()
     {
+        if (!config.allowOrbitAndZoom) return;
+
         Mouse mouse = Mouse.current;
         if (mouse != null)
         {
             if (mouse.rightButton.isPressed)
             {
                 Vector2 delta = mouse.delta.ReadValue();
-                orbitYaw += delta.x * orbitSensitivity;
-                orbitPitch = Mathf.Clamp(orbitPitch + delta.y * orbitSensitivity, minPitch, maxPitch);
+                orbitYaw += delta.x * config.orbitSensitivity;
+                orbitPitch = Mathf.Clamp(
+                    orbitPitch + delta.y * config.orbitSensitivity, config.minPitch, config.maxPitch);
             }
 
             float scroll = mouse.scroll.ReadValue().y;
             if (!Mathf.Approximately(scroll, 0f))
-                distance = Mathf.Clamp(distance - scroll * zoomSensitivity, minDistance, maxDistance);
+                distance = Mathf.Clamp(
+                    distance - scroll * config.zoomSensitivity, config.minDistance, config.maxDistance);
         }
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.cKey.wasPressedThisFrame)
-            followRotation = !followRotation;
+            config.followRotation = !config.followRotation;
     }
 }
