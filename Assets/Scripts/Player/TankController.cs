@@ -60,8 +60,9 @@ public class TankController : MonoBehaviour
             pitchDegrees += pitchKeys * barrelSpeed * Time.deltaTime;
         }
 
+        // Right mouse button is reserved for orbiting the follow camera
         Mouse mouse = Mouse.current;
-        if (mouse != null)
+        if (mouse != null && !mouse.rightButton.isPressed)
         {
             Vector2 delta = mouse.delta.ReadValue();
             yawDegrees += delta.x * mouseSensitivity;
