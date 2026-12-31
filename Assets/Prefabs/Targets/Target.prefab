@@ -317,7 +317,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5521785827817623245}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6cab5e5ab551343dfb66ae76e5764aee, type: 3}
+  m_Script: {fileID: 11500000, guid: 358c8c3f2d9ba4ccd8b38c21d57c6168, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageableTarget
   maxHealth: 100
